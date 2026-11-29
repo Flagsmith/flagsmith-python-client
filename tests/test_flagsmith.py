@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 import time
 import typing
 
@@ -1684,8 +1685,15 @@ def test_flagsmith__proxies__used_by_realtime_analytics_and_events(
 ) -> None:
     # Given
     proxies = {"https": "http://proxy.example.com:3128"}
-    mock_get = mocker.patch("flagsmith.streaming_manager.requests.get")
-    mock_get.side_effect = requests.exceptions.ReadTimeout()
+    request_started = threading.Event()
+
+    def get_stream(*args: typing.Any, **kwargs: typing.Any) -> typing.NoReturn:
+        request_started.set()
+        raise requests.exceptions.ReadTimeout()
+
+    mock_get = mocker.patch(
+        "flagsmith.streaming_manager.requests.get", side_effect=get_stream
+    )
     mock_session = mocker.patch("flagsmith.analytics.session")
     mock_events = mocker.patch("flagsmith.flagsmith.EventProcessor")
 
@@ -1698,8 +1706,11 @@ def test_flagsmith__proxies__used_by_realtime_analytics_and_events(
         enable_events=True,
         proxies=proxies,
     )
-    flagsmith.event_stream_thread.stop()
-    flagsmith.event_stream_thread.join(timeout=5)
+    try:
+        assert request_started.wait(timeout=5), "SSE request did not start"
+    finally:
+        flagsmith.event_stream_thread.stop()
+        flagsmith.event_stream_thread.join(timeout=5)
     assert flagsmith._analytics_processor
     flagsmith._analytics_processor.track_feature("my_feature")
     flagsmith._analytics_processor.flush()
