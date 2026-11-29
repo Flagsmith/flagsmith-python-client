@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from threading import Event
 from unittest import mock
+
 import pytest
 
 from flagsmith.analytics import (
