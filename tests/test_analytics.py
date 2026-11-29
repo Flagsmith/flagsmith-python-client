@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from threading import Event
 from unittest import mock
+import pytest
 
 from flagsmith.analytics import (
     ANALYTICS_ENDPOINT,
@@ -131,6 +132,43 @@ def test_analytics_processor_preserves_evaluations_during_flush(
         analytics_processor.flush()
         assert json.loads(post_mock.call_args.kwargs["data"]) == {
             "my_feature": 1,
+            "another_feature": 1,
+        }
+        assert analytics_processor.analytics_data == {}
+
+
+def test_analytics_processor_restores_batch_when_submission_raises(
+    analytics_processor: AnalyticsProcessor,
+) -> None:
+    submitted = Event()
+    release = Event()
+    analytics_processor.track_feature("my_feature")
+
+    def post(*args: object, **kwargs: object) -> None:
+        submitted.set()
+        assert release.wait(5)
+        raise RuntimeError("submission failed")
+
+    with mock.patch("flagsmith.analytics.session.post", side_effect=post):
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            flushing = executor.submit(analytics_processor.flush)
+            try:
+                assert submitted.wait(5)
+                executor.submit(analytics_processor.track_feature, "my_feature").result(
+                    timeout=5
+                )
+                executor.submit(
+                    analytics_processor.track_feature, "another_feature"
+                ).result(timeout=5)
+            finally:
+                release.set()
+            with pytest.raises(RuntimeError, match="submission failed"):
+                flushing.result(timeout=5)
+
+    with mock.patch("flagsmith.analytics.session.post") as post_mock:
+        analytics_processor.flush()
+        assert json.loads(post_mock.call_args.kwargs["data"]) == {
+            "my_feature": 2,
             "another_feature": 1,
         }
         assert analytics_processor.analytics_data == {}

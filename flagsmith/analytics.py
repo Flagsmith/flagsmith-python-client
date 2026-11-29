@@ -70,15 +70,24 @@ class AnalyticsProcessor:
             self.analytics_data = {}
             self._last_flushed = datetime.now()
 
-        session.post(
-            self.analytics_endpoint,
-            data=json.dumps(analytics_data),
-            timeout=self.timeout,
-            headers={
-                "X-Environment-Key": self.environment_key,
-                "Content-Type": "application/json",
-            },
-        )
+        data = json.dumps(analytics_data)
+        try:
+            session.post(
+                self.analytics_endpoint,
+                data=data,
+                timeout=self.timeout,
+                headers={
+                    "X-Environment-Key": self.environment_key,
+                    "Content-Type": "application/json",
+                },
+            )
+        except Exception:
+            with self._lock:
+                for feature_name, count in analytics_data.items():
+                    self.analytics_data[feature_name] = (
+                        self.analytics_data.get(feature_name, 0) + count
+                    )
+            raise
 
     def track_feature(self, feature_name: str) -> None:
         with self._lock:
