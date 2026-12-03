@@ -5,6 +5,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   tag_name: ${{ github.event.release.tag_name || github.ref_name }}
   artifact-name: flagsmith-python-client-${{ github.event.release.tag_name || github.ref_name }}
@@ -12,6 +15,9 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # for softprops/action-gh-release to upload assets to the release
 
     steps:
       - uses: actions/checkout@v6
