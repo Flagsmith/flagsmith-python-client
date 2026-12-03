@@ -1,43 +1,15 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "gitIgnoredAuthors": ["216534828+flagsmith-engineering[bot]@users.noreply.github.com"],
-    "extends": ["config:recommended", ":semanticCommitScopeDisabled"],
-    "ignorePresets": [":semanticPrefixFixDepsChoreOthers"],
-    "semanticCommitType": "deps",
-    "customManagers": [
-        {
-            "customType": "regex",
-            "managerFilePatterns": ["/^\\.github/workflows/sdk-spec\\.yml$/"],
-            "matchStrings": ["spec-ref: (?<currentValue>v[\\d.]+)"],
-            "depNameTemplate": "Flagsmith/sdk-spec",
-            "datasourceTemplate": "github-tags"
-        }
-    ],
+    "extends": ["github>Flagsmith/renovate-config:sdk"],
+    "git-submodules": { "enabled": false },
     "packageRules": [
         {
-            "matchManagers": ["pip_requirements", "pip-compile", "pep621", "poetry", "github-actions"],
-            "matchUpdateTypes": [
-                "major",
-                "minor",
-                "patch",
-                "digest",
-                "pin",
-                "rollback",
-                "bump",
-                "replacement",
-                "lockFileMaintenance"
-            ],
-            "enabled": false
+            "matchManagers": ["dockerfile"],
+            "enabled": true
         },
         {
             "matchPackageNames": ["flagsmith-flag-engine"],
             "enabled": true
-        },
-        {
-            "matchPackageNames": ["Flagsmith/sdk-spec"],
-            "groupName": "SDK spec",
-            "enabled": true,
-            "addLabels": ["sdk-spec"]
         }
     ]
 }
