@@ -1,5 +1,27 @@
 # Changelog
 
+## [6.7.1](https://github.com/Flagsmith/flagsmith-python-client/compare/v6.7.0...v6.7.1) (2026-12-05)
+
+### CI
+
+- add explicit GITHUB_TOKEN permissions to workflows
+  ([#300](https://github.com/Flagsmith/flagsmith-python-client/issues/300))
+  ([9f71526](https://github.com/Flagsmith/flagsmith-python-client/commit/9f715263ba023c744eb7b1d8afc9c6308231cc89))
+- Publish from a protected environment and pin actions
+  ([#301](https://github.com/Flagsmith/flagsmith-python-client/issues/301))
+  ([310a613](https://github.com/Flagsmith/flagsmith-python-client/commit/310a613695e9846768f680dc6dc14596f3282d8e))
+- Remove Engineering project workflow ([#295](https://github.com/Flagsmith/flagsmith-python-client/issues/295))
+  ([808ce20](https://github.com/Flagsmith/flagsmith-python-client/commit/808ce20c241ea1e19fc1adb7ee1094577162ee4e))
+- Update sdk-spec to v0.10.1 ([#302](https://github.com/Flagsmith/flagsmith-python-client/issues/302))
+  ([84c732a](https://github.com/Flagsmith/flagsmith-python-client/commit/84c732a11bf4218102546897f4ca5579bb2a82a8))
+
+### Other
+
+- remove release-please workflow ([#293](https://github.com/Flagsmith/flagsmith-python-client/issues/293))
+  ([9a050f8](https://github.com/Flagsmith/flagsmith-python-client/commit/9a050f8fc7f6140d14dc202e67b0e91af68260ba))
+- Use the shared Renovate preset ([#298](https://github.com/Flagsmith/flagsmith-python-client/issues/298))
+  ([a5afafe](https://github.com/Flagsmith/flagsmith-python-client/commit/a5afafe2ca1a881188fc13fc5d6697b46a3450cc))
+
 ## [6.7.0](https://github.com/Flagsmith/flagsmith-python-client/compare/v6.6.0...v6.7.0) (2026-11-20)
 
 ### Features
