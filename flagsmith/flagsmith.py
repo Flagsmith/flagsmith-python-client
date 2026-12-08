@@ -1,5 +1,6 @@
 import logging
 import typing
+from copy import deepcopy
 from datetime import datetime
 from urllib.parse import urljoin
 
@@ -79,6 +80,7 @@ class Flagsmith:
         offline_handler: typing.Optional[OfflineHandler] = None,
         enable_realtime_updates: bool = False,
         application_metadata: typing.Optional[ApplicationMetadata] = None,
+        global_traits: typing.Optional[TraitMapping] = None,
     ):
         """
         :param environment_key: The environment key obtained from Flagsmith interface.
@@ -119,8 +121,13 @@ class Flagsmith:
             default_flag_handler if offline_mode is not set and using remote evaluation.
         :param enable_realtime_updates: Use real-time functionality via SSE as opposed to polling the API
         :param application_metadata: Optional metadata about the client application.
+        :param global_traits: Default traits for identity evaluations, segment lookups
+            and events. Copied at initialization; per-call traits override matching
+            keys, including None and transient trait envelopes. Remote evaluations
+            persist these traits unless marked transient, like per-call traits.
         """
 
+        self._global_traits: TraitMapping = deepcopy(dict(global_traits or {}))
         self.offline_mode = offline_mode
         self.enable_local_evaluation = enable_local_evaluation
         self.environment_refresh_interval_seconds = environment_refresh_interval_seconds
@@ -204,6 +211,13 @@ class Flagsmith:
                 enable_events=enable_events,
                 event_processor_config=event_processor_config,
             )
+
+    def _with_global_traits(
+        self, traits: typing.Optional[TraitMapping]
+    ) -> typing.Optional[TraitMapping]:
+        if not self._global_traits:
+            return traits
+        return {**self._global_traits, **(traits or {})}
 
     @staticmethod
     def _ensure_trailing_slash(url: str) -> str:
@@ -309,7 +323,7 @@ class Flagsmith:
         :param transient: if `True`, the identity won't get persisted
         :return: Flags object holding all the flags for the given identity.
         """
-        traits = traits or {}
+        traits = self._with_global_traits(traits) or {}
         if (
             self.offline_mode or self.enable_local_evaluation
         ) and self._local_evaluation:
@@ -342,7 +356,7 @@ class Flagsmith:
         context = map_context_and_identity_data_to_context(
             context=local_evaluation.context,
             identifier=identifier,
-            traits=traits,
+            traits=self._with_global_traits(traits),
         )
 
         evaluation_result = engine.get_evaluation_result(
@@ -424,7 +438,7 @@ class Flagsmith:
             event=event,
             identifier=identifier,
             value=value,
-            traits=resolve_trait_values(traits),
+            traits=resolve_trait_values(self._with_global_traits(traits)),
             metadata=metadata,
         )
 
@@ -450,7 +464,7 @@ class Flagsmith:
             feature_name=feature_name,
             identifier=identifier,
             value=value,
-            traits=resolve_trait_values(traits),
+            traits=resolve_trait_values(self._with_global_traits(traits)),
             metadata=metadata,
         )
 
