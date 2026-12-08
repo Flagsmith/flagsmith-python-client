@@ -18,6 +18,7 @@ from flagsmith.types import SDKEvaluationContext, TraitConfig
 def test_global_traits_remote_overrides_preserve_falsy_values(
     api_key: str, identities_json: str, value: typing.Any
 ) -> None:
+    # Given
     client = Flagsmith(
         environment_key=api_key,
         global_traits={"app": "orders", "branch": "main"},
@@ -25,7 +26,10 @@ def test_global_traits_remote_overrides_preserve_falsy_values(
     responses.add("POST", client.identities_url, body=identities_json)
     per_call = {"branch": value}
 
+    # When
     client.get_identity_flags("user-1", per_call)
+
+    # Then
     body = responses.calls[0].request.body
     assert isinstance(body, (str, bytes))
     assert json.loads(body) == {
@@ -42,6 +46,7 @@ def test_global_traits_remote_overrides_preserve_falsy_values(
 def test_global_traits_are_snapshotted_and_reused_without_call_leakage(
     api_key: str, identities_json: str
 ) -> None:
+    # Given
     branch: TraitConfig = {"value": "main", "transient": True}
     global_traits = {"branch": branch}
     client = Flagsmith(environment_key=api_key, global_traits=global_traits)
@@ -49,10 +54,12 @@ def test_global_traits_are_snapshotted_and_reused_without_call_leakage(
     global_traits.clear()
     responses.add("POST", client.identities_url, body=identities_json)
 
+    # When
     client.get_identity_flags("first", {"branch": "temporary"})
     client.get_identity_flags("second", transient=True)
     client.get_identity_flags("third", {})
 
+    # Then
     payloads = []
     for call in responses.calls:
         body = call.request.body
@@ -78,6 +85,7 @@ def test_global_traits_drive_local_and_offline_flags_and_segments(
     mocker: MockerFixture,
     offline: bool,
 ) -> None:
+    # Given
     # Use the real evaluator: foo=bar matches the fixture's segment.
     unchanged_context = deepcopy(evaluation_context)
     context = deepcopy(evaluation_context)
@@ -102,32 +110,34 @@ def test_global_traits_drive_local_and_offline_flags_and_segments(
     client._local_evaluation = LocalEvaluation(context)
     client.enable_local_evaluation = not offline
 
-    assert (
-        client.get_identity_flags("user-1").get_feature_value("some_feature")
-        == "global-match"
+    # When
+    default_value = client.get_identity_flags("user-1").get_feature_value(
+        "some_feature"
     )
-    assert [s.name for s in client.get_identity_segments("user-1")] == ["Test segment"]
-    assert (
-        client.get_identity_flags("user-2", {"foo": "other"}).get_feature_value(
-            "some_feature"
-        )
-        == "some-value"
-    )
-    assert client.get_identity_segments("user-2", {"foo": "other"}) == []
-    assert client.get_identity_segments("user-3", {"foo": None}) == []
-    assert (
-        client.get_identity_flags("user-4").get_feature_value("some_feature")
-        == "global-match"
-    )
-    assert (
-        client.get_environment_flags().get_feature_value("some_feature") == "some-value"
-    )
+    default_segments = client.get_identity_segments("user-1")
+    override_value = client.get_identity_flags(
+        "user-2", {"foo": "other"}
+    ).get_feature_value("some_feature")
+    override_segments = client.get_identity_segments("user-2", {"foo": "other"})
+    cleared_segments = client.get_identity_segments("user-3", {"foo": None})
+    later_value = client.get_identity_flags("user-4").get_feature_value("some_feature")
+    environment_value = client.get_environment_flags().get_feature_value("some_feature")
+
+    # Then
+    assert default_value == "global-match"
+    assert [segment.name for segment in default_segments] == ["Test segment"]
+    assert override_value == "some-value"
+    assert override_segments == []
+    assert cleared_segments == []
+    assert later_value == "global-match"
+    assert environment_value == "some-value"
     assert evaluation_context == unchanged_context
 
 
 def test_global_traits_are_used_in_experiment_exposures_and_custom_events(
     api_key: str, mocker: MockerFixture
 ) -> None:
+    # Given
     client = Flagsmith(
         environment_key=api_key,
         enable_events=True,
@@ -150,7 +160,9 @@ def test_global_traits_are_used_in_experiment_exposures_and_custom_events(
     exposure = mocker.patch.object(client._event_processor, "track_exposure_event")
     custom = mocker.patch.object(client._event_processor, "track_event")
 
+    # When
     client.get_experiment_flag("checkout", "user-1", {"branch": "feature"})
+    # Then
     evaluate.assert_called_once_with(
         "user-1", {"app": "orders", "branch": "feature"}, transient=False
     )
@@ -161,8 +173,14 @@ def test_global_traits_are_used_in_experiment_exposures_and_custom_events(
         traits={"app": "orders", "branch": "feature"},
         metadata={"experiment_id": 42},
     )
+    # When
     client.track_event("purchase", "user-1", traits={"branch": "feature"})
+    # Then
     assert custom.call_args.kwargs["traits"] == {"app": "orders", "branch": "feature"}
+
+    # Given
     exposure.reset_mock()
+    # When
     client.track_exposure_event("checkout", "user-2")
+    # Then
     assert exposure.call_args.kwargs["traits"] == {"app": "orders", "branch": "main"}
