@@ -93,7 +93,8 @@ class AnalyticsProcessor:
 
     def track_feature(self, feature_name: str) -> None:
         self.analytics_data[feature_name] = self.analytics_data.get(feature_name, 0) + 1
-        if (datetime.now() - self._last_flushed).seconds > ANALYTICS_TIMER:
+        elapsed = datetime.now() - self._last_flushed
+        if elapsed.total_seconds() > ANALYTICS_TIMER:
             self.flush()
 
 
