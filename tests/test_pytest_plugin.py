@@ -1,3 +1,5 @@
+from unittest.mock import Mock, call
+
 import pytest
 
 from flagsmith.exceptions import FlagsmithFeatureDoesNotExistError
@@ -30,3 +32,21 @@ def test_scope_restores_normal_lookup() -> None:
         assert flags.get_feature_value("new") == 0
     with pytest.raises(FlagsmithFeatureDoesNotExistError):
         flags.get_flag("new")
+
+
+def test_overrides_track_each_lookup_once(flagsmith_set_flags: SetFlags) -> None:
+    analytics = Mock()
+    other = Flag(True, "other", 2, "other")
+    flags = Flags(flags={"other": other}, _analytics_processor=analytics)
+    flagsmith_set_flags([Flag(False, None, 1, "checkout")])
+
+    with override_flagsmith([Flag(True, "v2", 1, "checkout")]):
+        assert flags.get_feature_value("checkout") == "v2"
+        assert flags.get_flag("other") is other
+    assert not flags.is_feature_enabled("checkout")
+
+    assert analytics.track_feature.call_args_list == [
+        call("checkout"),
+        call("other"),
+        call("checkout"),
+    ]

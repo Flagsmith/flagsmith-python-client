@@ -19,6 +19,8 @@ def override_flagsmith(flags: Iterable[Flag]) -> Iterator[None]:
 
     def get_flag(self: Flags, feature_name: str) -> Union[DefaultFlag, Flag]:
         if feature_name in overrides:
+            if self._analytics_processor:
+                self._analytics_processor.track_feature(feature_name)
             return overrides[feature_name]
         return original(self, feature_name)
 

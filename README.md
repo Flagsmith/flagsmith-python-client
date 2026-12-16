@@ -16,19 +16,23 @@ Use the `flagsmith_set_flags` fixture to override named flag lookups on any `Fla
 Other flags use normal SDK evaluation.
 
 ```python
-from flagsmith.models import Flag
-from flagsmith.pytest_plugin import SetFlags
+from flagsmith.models import Flag, Flags
+from flagsmith.pytest_plugin import SetFlags, override_flagsmith
 
 
 def test_checkout(flagsmith_set_flags: SetFlags) -> None:
-    flagsmith_set_flags([
-        Flag(feature_id=1, feature_name="new_checkout", enabled=True, value="v2")
-    ])
-    # Exercise application code that looks up new_checkout here.
+    flags = Flags()
+    flagsmith_set_flags([Flag(True, "v2", 1, "new_checkout")])
+    assert flags.is_feature_enabled("new_checkout")
+
+    with override_flagsmith([Flag(False, None, 1, "new_checkout")]):
+        assert not flags.is_feature_enabled("new_checkout")
+
+    assert flags.is_feature_enabled("new_checkout")
 ```
 
-For a shorter override, use `with override_flagsmith(flags):` from `flagsmith.pytest_plugin`. Leaving the block restores
-the previous values.
+Use `override_flagsmith` for a shorter override. Leaving the block restores the
+previous values.
 
 ## Contributing
 
