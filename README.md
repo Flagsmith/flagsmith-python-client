@@ -31,8 +31,7 @@ def test_checkout(flagsmith_set_flags: SetFlags) -> None:
     assert flags.is_feature_enabled("new_checkout")
 ```
 
-Use `override_flagsmith` for a shorter override. Leaving the block restores the
-previous values.
+Use `override_flagsmith` for a shorter override. Leaving the block restores the previous values.
 
 ## Contributing
 
