@@ -10,6 +10,26 @@ The SDK for Python applications for [https://www.flagsmith.com/](https://www.fla
 For full documentation visit
 [https://docs.flagsmith.com/clients/server-side?language=python](https://docs.flagsmith.com/clients/server-side?language=python).
 
+## Overriding flags in pytest
+
+Use the `flagsmith_set_flags` fixture to override named flag lookups on any
+`Flags` instance for the rest of a test. Other flags use normal SDK evaluation.
+
+```python
+from flagsmith.models import Flag
+from flagsmith.pytest_plugin import SetFlags
+
+
+def test_checkout(flagsmith_set_flags: SetFlags) -> None:
+    flagsmith_set_flags([
+        Flag(feature_id=1, feature_name="new_checkout", enabled=True, value="v2")
+    ])
+    # Exercise application code that looks up new_checkout here.
+```
+
+For a shorter override, use `with override_flagsmith(flags):` from
+`flagsmith.pytest_plugin`. Leaving the block restores the previous values.
+
 ## Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull
