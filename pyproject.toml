@@ -9,6 +9,9 @@ keywords = ["feature", "flag", "flagsmith", "remote", "config"]
 documentation = "https://docs.flagsmith.com"
 packages = [{ include = "flagsmith" }]
 
+[tool.poetry.plugins.pytest11]
+flagsmith = "flagsmith.pytest_plugin"
+
 [tool.poetry.dependencies]
 flagsmith-flag-engine = "^11.1.2"
 iso8601 = { version = "^2.1.0", python = "<3.11" }
