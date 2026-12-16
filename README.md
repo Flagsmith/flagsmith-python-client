@@ -12,8 +12,8 @@ For full documentation visit
 
 ## Overriding flags in pytest
 
-Use the `flagsmith_set_flags` fixture to override named flag lookups on any
-`Flags` instance for the rest of a test. Other flags use normal SDK evaluation.
+Use the `flagsmith_set_flags` fixture to override named flag lookups on any `Flags` instance for the rest of a test.
+Other flags use normal SDK evaluation.
 
 ```python
 from flagsmith.models import Flag
@@ -27,8 +27,8 @@ def test_checkout(flagsmith_set_flags: SetFlags) -> None:
     # Exercise application code that looks up new_checkout here.
 ```
 
-For a shorter override, use `with override_flagsmith(flags):` from
-`flagsmith.pytest_plugin`. Leaving the block restores the previous values.
+For a shorter override, use `with override_flagsmith(flags):` from `flagsmith.pytest_plugin`. Leaving the block restores
+the previous values.
 
 ## Contributing
 
