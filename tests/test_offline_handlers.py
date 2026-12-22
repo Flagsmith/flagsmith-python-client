@@ -39,6 +39,7 @@ def test_local_file_handler__invalid_contents__raises_expected(
 def test_offline_flags_preserve_unicode_from_local_file(
     fs: FakeFilesystem, environment_json: str, encoding: str
 ) -> None:
+    # Given
     document = json.loads(environment_json)
     value = "Café"
     feature = next(
@@ -52,7 +53,9 @@ def test_offline_flags_preserve_unicode_from_local_file(
         path, contents=json.dumps(document, ensure_ascii=False).encode(encoding)
     )
 
+    # When
     client = Flagsmith(offline_mode=True, offline_handler=LocalFileHandler(path))
     flags = client.get_environment_flags()
 
+    # Then
     assert flags.get_feature_value("some_feature") == value
