@@ -328,14 +328,14 @@ files = [
 
 [[package]]
 name = "flagsmith-flag-engine"
-version = "11.1.2"
+version = "11.1.3"
 description = "Flag engine for the Flagsmith API."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "flagsmith_flag_engine-11.1.2-py3-none-any.whl", hash = "sha256:65c7abb707f7d4fade284ba8723a7f365ee2ca870381eb79e1e16d9820c5f3a8"},
-    {file = "flagsmith_flag_engine-11.1.2.tar.gz", hash = "sha256:7130fdf8f3e5ce8facbe25043ad58ecdf11c7bb4c59e5db624cf84620ec8aeac"},
+    {file = "flagsmith_flag_engine-11.1.3-py3-none-any.whl", hash = "sha256:4bec7638c4bd1fb5dc221ee538684c3fce927764de454b768118f98c718df7fd"},
+    {file = "flagsmith_flag_engine-11.1.3.tar.gz", hash = "sha256:ea139da8386d8350796b970584881c529917ffa6ce535ea4ebc7ffe3e2010b1b"},
 ]
 
 [package.dependencies]
