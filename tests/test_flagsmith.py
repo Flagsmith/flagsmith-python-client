@@ -157,14 +157,17 @@ def test_get_environment_flags__local_evaluation__evaluates_once_per_environment
 def test_get_environment_flags__local_evaluation__isolates_returned_flags(
     local_eval_flagsmith: Flagsmith,
 ) -> None:
+    # Given
     first = local_eval_flagsmith.get_environment_flags()
     flag = first.all_flags()[0]
     name = flag.feature_name
     enabled, value = flag.enabled, flag.value
 
+    # When
     flag.enabled = not enabled
     flag.value = "request-specific value"
 
+    # Then
     second = local_eval_flagsmith.get_environment_flags()
     assert second.is_feature_enabled(name) == enabled
     assert second.get_feature_value(name) == value
