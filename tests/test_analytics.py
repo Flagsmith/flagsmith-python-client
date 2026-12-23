@@ -2,6 +2,8 @@ import json
 from datetime import datetime, timedelta
 from unittest import mock
 
+import pytest
+
 from flagsmith.analytics import (
     ANALYTICS_ENDPOINT,
     ANALYTICS_TIMER,
@@ -56,8 +58,12 @@ def test_analytics_processor_flush_early_exit_if_analytics_data_is_empty(
     session.post.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    "elapsed", [timedelta(seconds=ANALYTICS_TIMER + 1), timedelta(days=1)]
+)
 def test_analytics_processor_calling_track_feature_calls_flush_when_timer_runs_out(
     analytics_processor: AnalyticsProcessor,
+    elapsed: timedelta,
 ) -> None:
     # Given
     with (
@@ -65,9 +71,7 @@ def test_analytics_processor_calling_track_feature_calls_flush_when_timer_runs_o
         mock.patch("flagsmith.analytics.session") as session,
     ):
         # Let's move the time
-        mocked_datetime.now.return_value = datetime.now() + timedelta(
-            seconds=ANALYTICS_TIMER + 1
-        )
+        mocked_datetime.now.return_value = datetime.now() + elapsed
         # When
         analytics_processor.track_feature("my_feature")
 
