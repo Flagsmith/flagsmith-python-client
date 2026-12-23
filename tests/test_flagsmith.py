@@ -154,6 +154,22 @@ def test_get_environment_flags__local_evaluation__evaluates_once_per_environment
     assert first.flags is not second.flags
 
 
+def test_get_environment_flags__local_evaluation__isolates_returned_flags(
+    local_eval_flagsmith: Flagsmith,
+) -> None:
+    first = local_eval_flagsmith.get_environment_flags()
+    flag = first.all_flags()[0]
+    name = flag.feature_name
+    enabled, value = flag.enabled, flag.value
+
+    flag.enabled = not enabled
+    flag.value = "request-specific value"
+
+    second = local_eval_flagsmith.get_environment_flags()
+    assert second.is_feature_enabled(name) == enabled
+    assert second.get_feature_value(name) == value
+
+
 def test_get_environment_flags__environment_refreshed__evaluates_again(
     mocker: MockerFixture,
     local_eval_flagsmith: Flagsmith,
