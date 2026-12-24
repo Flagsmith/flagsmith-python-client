@@ -532,7 +532,11 @@ class Flagsmith:
             raise TypeError("No environment present")
 
         return Flags(
-            flags=dict(local_evaluation.environment_flags),
+            # Keep mutable Flag instances private to each caller.
+            flags={
+                name: Flag(**vars(flag))
+                for name, flag in local_evaluation.environment_flags.items()
+            },
             default_flag_handler=self.default_flag_handler,
             _analytics_processor=self._analytics_processor,
         )
